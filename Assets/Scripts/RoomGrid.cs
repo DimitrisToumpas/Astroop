@@ -3,6 +3,9 @@ using UnityEngine;
 
 public class RoomGrid : MonoBehaviour
 {
+    [SerializeField]
+    bool buildOnAwake = false;
+
     [Header("Το ΜΟΝΟ μοντέλο δωματίου (FBX ή prefab)")]
     public GameObject roomModel;
     public Vector2 cellSize = new Vector2(10f, 10f);
@@ -38,9 +41,13 @@ public class RoomGrid : MonoBehaviour
 
     void Awake()
     {
-        if (seed != 0) Random.InitState(seed);
-        layout = randomLayout ? GenerateRandomLayout() : ParseFixedLayout();
-        Build();
+        if (buildOnAwake)
+        {
+            if (seed != 0) Random.InitState(seed);
+            layout = randomLayout ? GenerateRandomLayout() : ParseFixedLayout();
+            Build();
+        }
+       
     }
 
     // ---------- Χάρτης ----------
@@ -87,6 +94,7 @@ public class RoomGrid : MonoBehaviour
     void Build()
     {
         Rooms = new Dictionary<Vector2Int, Room>();
+        var views = new List<(RoomView view,Room room)>();
         var supplies = new List<SupplyRoom>();
 
         // Τα for εξασφαλίζουν πάντα την ίδια σειρά, ώστε το seed να δίνει τον ίδιο χάρτη.
@@ -102,13 +110,18 @@ public class RoomGrid : MonoBehaviour
                 // Το ίδιο μοντέλο σε κάθε κελί.
                 Vector3 worldPos = new Vector3(col * cellSize.x, 0f, -row * cellSize.y);
                 GameObject go = Instantiate(roomModel, worldPos, Quaternion.identity, transform);
-                go.AddComponent<RoomView>().Bind(room);
+                var view = go.AddComponent<RoomView>();
+                views.Add((view, room));
             }
         }
 
         // Η Access Card μπαίνει σε τυχαίο δωμάτιο εφοδίων.
         if (supplies.Count > 0)
             supplies[Random.Range(0, supplies.Count)].HasAccessCard = true;
+
+        // Κάθε view συνδέεται με το αντίστοιχο Room.
+        foreach (var (view, room) in views) 
+            view.Bind(room);
     }
 
     Room CreateRoom(char code, Vector2Int pos)

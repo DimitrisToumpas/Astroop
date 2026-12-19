@@ -9,6 +9,8 @@ public class RoomView : MonoBehaviour
     public string roomClass;
     public Vector2Int gridPos;
 
+    //[ShowIf("IsSupplyRoom")] θελει πακέτο NaughtyAttributes 
+    public bool containsAccessCard;
 
 
     public void Bind(Room room)
@@ -19,5 +21,10 @@ public class RoomView : MonoBehaviour
         roomId = room.Id;
         roomClass = room.GetType().Name;
         gridPos = room.GridPos;
+        // supply room me access card
+        containsAccessCard = room is SupplyRoom supplyRoom && supplyRoom.HasAccessCard;
+
+        //containsAccessCard = ((SupplyRoom)room).HasAccessCard;  auto einai hard cast kai petaei InvalidCastException!
+
     }
 }
