@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class RoomGrid : MonoBehaviour
 {
+    float playerOffset = 2.4f;   // για να φαίνεται σωστά ο παίκτης πάνω στο μοντέλο δωματίου 
+
     [SerializeField]
     bool buildOnAwake = false;
 
@@ -38,6 +40,15 @@ public class RoomGrid : MonoBehaviour
 
     // Κλειδί = θέση, τιμή = το αντικείμενο Room που υπάρχει εκεί.
     public Dictionary<Vector2Int, BaseRoom> Rooms { get; private set; }
+
+
+
+    public bool InBounds(Vector2Int pos) =>
+      pos.x >= 0 && pos.x < Columns && pos.y >= 0 && pos.y < Rows;
+
+    // Επιστρέφει το δωμάτιο στη θέση ή null αν δεν υπάρχει.
+    public BaseRoom GetRoom(Vector2Int pos) =>
+        Rooms.TryGetValue(pos, out BaseRoom room) ? room : null;
 
     void Awake()
     {
@@ -138,10 +149,7 @@ public class RoomGrid : MonoBehaviour
         }
     }
 
-    public bool InBounds(Vector2Int pos) =>
-        pos.x >= 0 && pos.x < Columns && pos.y >= 0 && pos.y < Rows;
-
-    // Επιστρέφει το δωμάτιο στη θέση ή null αν δεν υπάρχει.
-    public BaseRoom GetRoom(Vector2Int pos) =>
-        Rooms.TryGetValue(pos, out BaseRoom room) ? room : null;
+    // Θέση κελιού στον κόσμο (ίδιος τύπος με το Build).
+    public Vector3 GridToWorld(Vector2Int pos) =>
+        new(pos.x * cellSize.x, 0f + playerOffset, -pos.y * cellSize.y);
 }
