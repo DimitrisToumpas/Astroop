@@ -37,7 +37,7 @@ public class RoomGrid : MonoBehaviour
     Dictionary<Vector2Int, char> layout;
 
     // Κλειδί = θέση, τιμή = το αντικείμενο Room που υπάρχει εκεί.
-    public Dictionary<Vector2Int, Room> Rooms { get; private set; }
+    public Dictionary<Vector2Int, BaseRoom> Rooms { get; private set; }
 
     void Awake()
     {
@@ -93,8 +93,8 @@ public class RoomGrid : MonoBehaviour
 
     void Build()
     {
-        Rooms = new Dictionary<Vector2Int, Room>();
-        var views = new List<(RoomView view,Room room)>();
+        Rooms = new Dictionary<Vector2Int, BaseRoom>();
+        var views = new List<(RoomView view,BaseRoom room)>();
         var supplies = new List<SupplyRoom>();
 
         // Τα for εξασφαλίζουν πάντα την ίδια σειρά, ώστε το seed να δίνει τον ίδιο χάρτη.
@@ -103,7 +103,7 @@ public class RoomGrid : MonoBehaviour
             for (int col = 0; col < Columns; col++)
             {
                 var gridPos = new Vector2Int(col, row);
-                Room room = CreateRoom(layout[gridPos], gridPos);
+                BaseRoom room = CreateRoom(layout[gridPos], gridPos);
                 Rooms[gridPos] = room;
                 if (room is SupplyRoom supply) supplies.Add(supply);
 
@@ -124,7 +124,7 @@ public class RoomGrid : MonoBehaviour
             view.Bind(room);
     }
 
-    Room CreateRoom(char code, Vector2Int pos)
+    BaseRoom CreateRoom(char code, Vector2Int pos)
     {
         switch (code)
         {
@@ -142,6 +142,6 @@ public class RoomGrid : MonoBehaviour
         pos.x >= 0 && pos.x < Columns && pos.y >= 0 && pos.y < Rows;
 
     // Επιστρέφει το δωμάτιο στη θέση ή null αν δεν υπάρχει.
-    public Room GetRoom(Vector2Int pos) =>
-        Rooms.TryGetValue(pos, out Room room) ? room : null;
+    public BaseRoom GetRoom(Vector2Int pos) =>
+        Rooms.TryGetValue(pos, out BaseRoom room) ? room : null;
 }

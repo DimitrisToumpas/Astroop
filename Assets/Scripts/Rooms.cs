@@ -2,12 +2,12 @@ using UnityEngine;
 using static Player;
 
 // Βασική κλάση: κάθε δωμάτιο έχει ID, θέση στο πλέγμα και συμπεριφορά.
-public abstract class Room
+public abstract class BaseRoom
 {
     public string Id { get; }
     public Vector2Int GridPos { get; }   // x = στήλη, y = γραμμή
 
-    protected Room(string type, Vector2Int gridPos)
+    protected BaseRoom(string type, Vector2Int gridPos)
     {
         GridPos = gridPos;
         Id = $"{type}_{gridPos.x}_{gridPos.y}";
@@ -17,19 +17,19 @@ public abstract class Room
     public abstract string OnEnter(PlayerState player);
 }
 
-public class StartRoom : Room
+public class StartRoom : BaseRoom
 {
     public StartRoom(Vector2Int pos) : base("Start", pos) { }
     public override string OnEnter(PlayerState p) => "Αρχική θέση.";
 }
 
-public class EmptyRoom : Room
+public class EmptyRoom : BaseRoom
 {
     public EmptyRoom(Vector2Int pos) : base("Empty", pos) { }
     public override string OnEnter(PlayerState p) => "Άδειο δωμάτιο.";
 }
 
-public class LeakRoom : Room
+public class LeakRoom : BaseRoom
 {
     public LeakRoom(Vector2Int pos) : base("Leak", pos) { }
     public override string OnEnter(PlayerState p)
@@ -39,7 +39,7 @@ public class LeakRoom : Room
     }
 }
 
-public class DroneRoom : Room
+public class DroneRoom : BaseRoom
 {
     public DroneRoom(Vector2Int pos) : base("Drone", pos) { }
     public override string OnEnter(PlayerState p)
@@ -49,7 +49,7 @@ public class DroneRoom : Room
     }
 }
 
-public class RestRoom : Room
+public class RestRoom : BaseRoom
 {
     public RestRoom(Vector2Int pos) : base("Rest", pos) { }
     public override string OnEnter(PlayerState p)
@@ -59,7 +59,7 @@ public class RestRoom : Room
     }
 }
 
-public class SupplyRoom : Room
+public class SupplyRoom : BaseRoom
 {
     public bool HasAccessCard;   // ορίζεται από το RoomGrid
 
@@ -78,7 +78,7 @@ public class SupplyRoom : Room
     }
 }
 
-public class ExitRoom : Room
+public class ExitRoom : BaseRoom
 {
     public ExitRoom(Vector2Int pos) : base("Exit", pos) { }
     public override string OnEnter(PlayerState p)

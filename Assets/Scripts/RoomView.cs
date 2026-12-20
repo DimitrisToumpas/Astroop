@@ -3,7 +3,7 @@ using UnityEngine;
 // Μπαίνει πάνω στο μοντέλο κάθε δωματίου και το συνδέει με το αντικείμενο Room.
 public class RoomView : MonoBehaviour
 {
-    public Room Room { get; private set; }
+    public BaseRoom Room { get; private set; }
 
     public string roomId;
     public string roomClass;
@@ -13,7 +13,7 @@ public class RoomView : MonoBehaviour
     public bool containsAccessCard;
 
 
-    public void Bind(Room room)
+    public void Bind(BaseRoom room)
     {
         Room = room;
         gameObject.name = room.Id;   // π.χ. Leak_2_0 στο Hierarchy
