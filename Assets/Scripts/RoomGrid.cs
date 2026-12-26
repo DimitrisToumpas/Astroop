@@ -3,13 +3,17 @@ using UnityEngine;
 
 public class RoomGrid : MonoBehaviour
 {
-    float playerOffset = 2.4f;   // για να φαίνεται σωστά ο παίκτης πάνω στο μοντέλο δωματίου 
+    float playerY = 2.4f;   // για να φαίνεται σωστά ο παίκτης πάνω στο μοντέλο δωματίου 
+    Vector3 playerOffset => new (-0.5f, playerY, 0.5f);
+
 
     [SerializeField]
     bool buildOnAwake = false;
 
-    [Header("Το ΜΟΝΟ μοντέλο δωματίου (FBX ή prefab)")]
+    [Header("Το μοντέλο δωματίου (FBX ή prefab)")]
     public GameObject roomModel;
+    [Header("Walls prefab")]
+    public GameObject wallsPrefab;
     public Vector2 cellSize = new Vector2(10f, 10f);
 
     [Header("Χάρτης")]
@@ -126,6 +130,9 @@ public class RoomGrid : MonoBehaviour
             }
         }
 
+        if (wallsPrefab != null)
+            Instantiate(wallsPrefab, transform);
+
         // Η Access Card μπαίνει σε τυχαίο δωμάτιο εφοδίων.
         if (supplies.Count > 0)
             supplies[Random.Range(0, supplies.Count)].HasAccessCard = true;
@@ -151,5 +158,5 @@ public class RoomGrid : MonoBehaviour
 
     // Θέση κελιού στον κόσμο (ίδιος τύπος με το Build).
     public Vector3 GridToWorld(Vector2Int pos) =>
-        new(pos.x * cellSize.x, 0f + playerOffset, -pos.y * cellSize.y);
+        new(pos.x * cellSize.x + playerOffset.x, 0f + playerOffset.y, -pos.y * cellSize.y + playerOffset.z);
 }

@@ -8,15 +8,19 @@ public class Player : MonoBehaviour
     // Τοποθετεί τον παίκτη σε κελί (και στον κόσμο).
     public void PlaceAt(Vector3 worldPos)
     {
+        var cc = GetComponent<CharacterController>();
+        if (cc) cc.enabled = false;   // αλλιώς μπορεί να αγνοηθεί η τηλεμεταφορά
         transform.position = worldPos;
+        if (cc) cc.enabled = true;
     }
 
     // Η κατάσταση του παίκτη: HP, οξυγόνο, κάρτα.
     [System.Serializable]
     public class PlayerState
     {
+        public const int AP = 2;
         public const int MaxHP = 10;
-        public const int MaxOxygen = 10;
+        public const int MaxOxygen = 18;
 
         public Vector2Int GridPos;
         public int HP = MaxHP;
