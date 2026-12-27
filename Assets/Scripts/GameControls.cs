@@ -10,12 +10,6 @@ public class GameControls : MonoBehaviour
     [SerializeField] GameManager game;
     [SerializeField] Player player;
 
-    string log = "";
-
-    void OnEnable() => game.MessageRaised += AddMessage;
-    void OnDisable() => game.MessageRaised -= AddMessage;
-
-    void AddMessage(string msg) => log = msg + "\n" + log;
 
     [SerializeField] RoomGrid grid;
     [SerializeField] float speed = 6f;

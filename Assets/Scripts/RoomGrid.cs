@@ -122,6 +122,8 @@ public class RoomGrid : MonoBehaviour
                 Rooms[gridPos] = room;
                 if (room is SupplyRoom supply) supplies.Add(supply);
 
+                if (room is DroneRoom droneRoom) droneRoom.Drone = new Drone(); 
+
                 // Το ίδιο μοντέλο σε κάθε κελί.
                 Vector3 worldPos = new Vector3(col * cellSize.x, 0f, -row * cellSize.y);
                 GameObject go = Instantiate(roomModel, worldPos, Quaternion.identity, transform);

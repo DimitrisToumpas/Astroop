@@ -35,18 +35,19 @@ public class LeakRoom : BaseRoom
     public override string OnEnter(PlayerState p)
     {
         p.Oxygen -= 2;
-        return "Διαρροή! -2 O2";
+        return "<color=red>Διαρροή! -2 O2</color>";
     }
 }
 
 public class DroneRoom : BaseRoom
 {
+    public Drone Drone;   // ορίζεται από το RoomGrid
+
     public DroneRoom(Vector2Int pos) : base("Drone", pos) { }
-    public override string OnEnter(PlayerState p)
-    {
-        p.HP -= 2;
-        return "Drone! -2 HP";
-    }
+
+    // Η ζημιά γίνεται μόνο μέσα στη μάχη, όχι με την είσοδο.
+    public override string OnEnter(PlayerState p) =>
+        Drone != null && Drone.IsAlive ? $"<color=red>Εχθρικό drone! ({Drone.HP} HP) </color>" : "Το drone είναι ήδη κατεστραμμένο.";
 }
 
 public class RestRoom : BaseRoom
@@ -55,7 +56,7 @@ public class RestRoom : BaseRoom
     public override string OnEnter(PlayerState p)
     {
         p.HP = Mathf.Min(PlayerState.MaxHP, p.HP + 3);
-        return "Ανάπαυση! +3 HP";
+        return "<color=green>Ανάπαυση! +3 HP</color>";
     }
 }
 
@@ -72,9 +73,9 @@ public class SupplyRoom : BaseRoom
         {
             HasAccessCard = false;
             p.HasAccessCard = true;
-            return "Εφόδια! +2 O2. Βρήκες την Access Card!";
+            return "<color=green>Εφόδια! +2 O2.</color> Βρήκες την <color=blue>Access Card!</color>";
         }
-        return "Εφόδια! +2 O2";
+        return "<color=green>Εφόδια! +2 O2</color>";
     }
 }
 

@@ -3,7 +3,7 @@ using UnityEngine;
 public class Player : MonoBehaviour
 {
     public PlayerState State = new PlayerState();
-    public Vector2Int GridPos { get; private set; }
+    public Vector2Int GridPos => State.GridPos;
 
     // Τοποθετεί τον παίκτη σε κελί (και στον κόσμο).
     public void PlaceAt(Vector3 worldPos)
@@ -18,11 +18,12 @@ public class Player : MonoBehaviour
     [System.Serializable]
     public class PlayerState
     {
-        public const int AP = 2;
+        public const int MaxAP = 2;
         public const int MaxHP = 10;
         public const int MaxOxygen = 18;
 
         public Vector2Int GridPos;
+        public int AP = MaxAP;
         public int HP = MaxHP;
         public int Oxygen = MaxOxygen;
         public bool HasAccessCard;

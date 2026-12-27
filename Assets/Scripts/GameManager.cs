@@ -1,21 +1,21 @@
 using System;
 using UnityEngine;
-using static UnityEditor.PlayerSettings;
 
-public enum GameState { Exploring, InCombat, Won, Lost }
+public enum GameState { Exploring, Event, InCombat, Won, Lost }
 public enum CombatOutcome { Victory, Retreat }
 
 // Κανόνες 3.1: AP, κινήσεις, σειρές, μάχη.
 public class GameManager : MonoBehaviour
 {
-    public const int ActionPointsPerTurn = 2;
     public const int OxygenLossPerTurn = 1;
+    public const int PlayerAttackPower = 3;
+    public const int RetreatHPPenalty = 2;
 
     [SerializeField] RoomGrid grid;
     Vector2Int startRoomPos = new Vector2Int(0, 0);   // το P στο χάρτη, hardcoded για απλότητα
     [SerializeField] Player player;
 
-    public int ActionPoints { get; private set; } = ActionPointsPerTurn;
+    public int ActionPoints => player.State.AP;
     public int Turn { get; private set; } = 1;
     public GameState State { get; private set; } = GameState.Exploring;
 
@@ -49,53 +49,71 @@ public class GameManager : MonoBehaviour
         }
 
         // Επιτυχημένη μετακίνηση: κοστίζει 1 AP.
-        ActionPoints--;
+        player.State.AP--;
         previousPos = player.GridPos;
-        MovePlayerTo(target);
+        player.State.GridPos = target;   // ΠΑΝΤΑ, χωρίς τηλεμεταφορά
 
         // Πρώτα ολοκληρώνεται το συμβάν του νέου δωματίου.
         BaseRoom room = grid.GetRoom(target);
-       // Say(room.Enter(player.State));
+        //Debug.Log($"Entered room {room.Id} at {target}. Room type: {room.GetType().Name}");
+        //Debug.Log($"se state game: {State}");
+        Say(room.OnEnter(player.State));
 
         if (CheckGameOver()) return true;
 
-        //if (room is DroneRoom drone && drone.DroneAlive)
-        //{
-        //    // Όσο διαρκεί η μάχη, δεν ξεκινά νέα σειρά.
-        //    currentDrone = drone;
-        //    State = GameState.InCombat;
-        //    StatsChanged?.Invoke();
-        //    CombatStarted?.Invoke(drone);
-        //    return true;
-        //}
+        if (room is DroneRoom droneRoom && droneRoom.Drone.IsAlive)
+        {
+            // Όσο διαρκεί η μάχη, δεν ξεκινά νέα σειρά.
+            currentDrone = droneRoom;
+            State = GameState.InCombat;
+            StatsChanged?.Invoke();
+            CombatStarted?.Invoke(droneRoom);
+            return true;
+        }
 
+        // Νέα σειρά ΜΟΝΟ όταν τελειώσουν τα AP.
         if (ActionPoints <= 0) StartNextTurn();
+
         StatsChanged?.Invoke();
         return true;
     }
 
-    // Το καλεί το σύστημα μάχης όταν τελειώσει. Η ζημιά (HP) εφαρμόζεται από εκεί.
-    public void EndCombat(CombatOutcome outcome)
+    // ---------- Μάχη (κανόνας 4) ----------
+
+    public void Attack()
     {
         if (State != GameState.InCombat) return;
 
-        if (outcome == CombatOutcome.Victory)
+        currentDrone.Drone.TakeDamage(PlayerAttackPower);
+        if (!currentDrone.Drone.IsAlive)
         {
-            //currentDrone.DroneAlive = false;
             Say("Το drone καταστράφηκε.");
+            EndCombat(CombatOutcome.Victory);
+            return;
         }
-        else
-        {
-            // Υποχώρηση: πίσω στο προηγούμενο δωμάτιο, χωρίς AP και χωρίς νέο συμβάν.
-            MovePlayerTo(previousPos);
-            Say("Υποχώρησες στο προηγούμενο δωμάτιο.");
-        }
+
+        player.State.HP -= Drone.AttackPower;
+        Say($"Drone: {currentDrone.Drone.HP} HP. Δέχτηκες -{Drone.AttackPower} HP.");
+        if (CheckGameOver()) return;
+        StatsChanged?.Invoke();
+    }
+
+    public void Retreat()
+    {
+        if (State != GameState.InCombat) return;
+
+        MovePlayerTo(previousPos);
+        player.State.HP -= RetreatHPPenalty;
+        Say($"Υποχώρησες. -{RetreatHPPenalty} HP");
+        EndCombat(CombatOutcome.Retreat);
+    }
+
+    void EndCombat(CombatOutcome outcome)
+    {
         currentDrone = null;
         State = GameState.Exploring;
 
         if (CheckGameOver()) return;
-
-        // Αν τελείωσαν τα AP (π.χ. η μάχη ήταν στη 2η κίνηση), ξεκινά τώρα η επόμενη σειρά.
         if (ActionPoints <= 0) StartNextTurn();
         StatsChanged?.Invoke();
     }
@@ -103,10 +121,10 @@ public class GameManager : MonoBehaviour
     void StartNextTurn()
     {
         Turn++;
-        ActionPoints = ActionPointsPerTurn;
+        player.State.AP = Player.PlayerState.MaxAP;
         player.State.Oxygen -= OxygenLossPerTurn;
         Say($"Σειρά {Turn}: -{OxygenLossPerTurn} O2");
-        CheckGameOver();
+        CheckGameOver();   // αν χάσει εδώ, το State μένει Lost
     }
 
     // Η νίκη ελέγχεται πρώτη. Επιστρέφει true αν τελείωσε το παιχνίδι.
@@ -117,7 +135,11 @@ public class GameManager : MonoBehaviour
         s.Oxygen = Mathf.Max(0, s.Oxygen);
 
         if (s.Won) State = GameState.Won;
-        else if (s.Lost) State = GameState.Lost;
+        else if (s.Lost)
+        {
+            State = GameState.Lost;
+            Debug.Log($"Game Over. State: {State}. HP: {s.HP}, O2: {s.Oxygen}");
+        }
         else return false;
 
         StatsChanged?.Invoke();
