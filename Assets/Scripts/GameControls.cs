@@ -55,6 +55,7 @@ public class GameControls : MonoBehaviour
         if (dir == Vector2Int.zero) return;
 
         if (!grid.InBounds(player.GridPos + dir) || !game.TryMove(dir))
+            if (player.State.HasAccessCard) return;
             player.PlaceAt(before);
     }
 }

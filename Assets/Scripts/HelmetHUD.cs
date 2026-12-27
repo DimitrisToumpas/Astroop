@@ -31,6 +31,7 @@ public class HelmetHUD : MonoBehaviour
         if (firstMessage)
         {
             messages.Clear();
+            firstMessage=false;
         }
         messages.Insert(0, msg);                     
         if (messages.Count > maxMessages)

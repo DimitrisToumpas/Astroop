@@ -86,9 +86,9 @@ public class ExitRoom : BaseRoom
     {
         if (p.HasAccessCard)
         {
-            p.Won = true;
-            return "Έφτασες στο Escape Pod. Νίκη!";
+            //p.Won = true;
+            return "<color=green>Η πόρτα άνοιξε</color>, πήγαινε στο Escape Pod!";
         }
-        return "Η έξοδος είναι κλειδωμένη. Χρειάζεσαι την Access Card.";
+        return "<color=orange>Η έξοδος είναι κλειδωμένη.</color> Χρειάζεσαι την Access Card.";
     }
 }

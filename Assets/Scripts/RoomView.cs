@@ -12,7 +12,14 @@ public class RoomView : MonoBehaviour
     //[ShowIf("IsSupplyRoom")] θελει πακέτο NaughtyAttributes 
     public bool containsAccessCard;
 
+    GameObject droneObject;
 
+    public void SpawnDrone(GameObject prefab, float height)
+    {
+        Vector3 pos = transform.position + Vector3.up * height;
+        droneObject = Instantiate(prefab, pos, prefab.transform.rotation);
+        droneObject.transform.SetParent(transform, true);   // κρατά το scale του
+    }
     public void Bind(BaseRoom room)
     {
         Room = room;
@@ -26,5 +33,15 @@ public class RoomView : MonoBehaviour
 
         //containsAccessCard = ((SupplyRoom)room).HasAccessCard;  auto einai hard cast kai petaei InvalidCastException!
 
+    }
+
+
+    void Update()
+    {
+        if (droneObject != null && Room is DroneRoom d && !d.Drone.IsAlive)
+        {
+            Destroy(droneObject);
+            droneObject = null;
+        }
     }
 }

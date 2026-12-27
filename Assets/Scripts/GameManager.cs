@@ -23,6 +23,7 @@ public class GameManager : MonoBehaviour
     public event Action<string> MessageRaised;
     public event Action StatsChanged;
     public event Action<DroneRoom> CombatStarted;
+    public event Action ExitUnlocked;
     public event Action<bool> GameOver;          // true = νίκη
 
     Vector2Int previousPos;
@@ -58,6 +59,9 @@ public class GameManager : MonoBehaviour
         //Debug.Log($"Entered room {room.Id} at {target}. Room type: {room.GetType().Name}");
         //Debug.Log($"se state game: {State}");
         Say(room.OnEnter(player.State));
+
+        if (room is ExitRoom && player.State.HasAccessCard)
+            ExitUnlocked?.Invoke();
 
         if (CheckGameOver()) return true;
 
@@ -127,6 +131,18 @@ public class GameManager : MonoBehaviour
         CheckGameOver();   // αν χάσει εδώ, το State μένει Lost
     }
 
+
+    // Το καλεί το trigger της πόρτας όταν ο παίκτης την περάσει.
+    public void ReachEscapePod()
+    {
+        if (State != GameState.Exploring) return;
+        if (!player.State.HasAccessCard) return;
+
+        player.State.Won = true;
+        Say("Έφτασες στο Escape Pod. Νίκη!");
+        CheckGameOver();
+    }
+
     // Η νίκη ελέγχεται πρώτη. Επιστρέφει true αν τελείωσε το παιχνίδι.
     bool CheckGameOver()
     {
@@ -138,6 +154,19 @@ public class GameManager : MonoBehaviour
         else if (s.Lost)
         {
             State = GameState.Lost;
+            
+            if (s.HP <= 0)
+            {
+                Say("<color=red>Η ζωή σου έφτασε στο 0.</color>");
+                Say($"Game Over. Lasted {Turn} turns.");
+            }
+               
+            else if (s.Oxygen <= 0)
+            {
+                Say("<color=red>Tο οξυγόνο τελείωσε.</color>");
+                Say($"Game Over. Lasted {Turn} turns.");
+            }
+              
             Debug.Log($"Game Over. State: {State}. HP: {s.HP}, O2: {s.Oxygen}");
         }
         else return false;
@@ -149,7 +178,7 @@ public class GameManager : MonoBehaviour
 
     void Say(string msg) => MessageRaised?.Invoke(msg);
 
-
+   
     void MovePlayerTo(Vector2Int pos)
     {
         player.State.GridPos = pos;                  // λογική

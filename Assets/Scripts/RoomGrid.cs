@@ -3,7 +3,8 @@ using UnityEngine;
 
 public class RoomGrid : MonoBehaviour
 {
-    float playerY = 2.4f;   // για να φαίνεται σωστά ο παίκτης πάνω στο μοντέλο δωματίου 
+    [SerializeField]
+    private float playerY = 2.5f;   // για να φαίνεται σωστά ο παίκτης πάνω στο μοντέλο δωματίου 
     Vector3 playerOffset => new (-0.5f, playerY, 0.5f);
 
 
@@ -14,6 +15,10 @@ public class RoomGrid : MonoBehaviour
     public GameObject roomModel;
     [Header("Walls prefab")]
     public GameObject wallsPrefab;
+    [Header("Το μοντέλο Drone")]
+    public GameObject dronePrefab;
+    public float droneHeight = 3f;
+
     public Vector2 cellSize = new Vector2(10f, 10f);
 
     [Header("Χάρτης")]
@@ -140,8 +145,13 @@ public class RoomGrid : MonoBehaviour
             supplies[Random.Range(0, supplies.Count)].HasAccessCard = true;
 
         // Κάθε view συνδέεται με το αντίστοιχο Room.
-        foreach (var (view, room) in views) 
+        foreach (var (view, room) in views)
+        {
             view.Bind(room);
+            if (room is DroneRoom d && d.Drone != null && d.Drone.IsAlive && dronePrefab != null)
+                view.SpawnDrone(dronePrefab, droneHeight);
+        }
+           
     }
 
     BaseRoom CreateRoom(char code, Vector2Int pos)
