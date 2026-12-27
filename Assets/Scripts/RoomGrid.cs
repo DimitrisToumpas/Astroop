@@ -17,6 +17,9 @@ public class RoomGrid : MonoBehaviour
     public GameObject wallsPrefab;
     [Header("Το μοντέλο Drone")]
     public GameObject dronePrefab;
+    [Header("Doors prefab")]
+    public GameObject roomDoorsPrefab;
+
     public float droneHeight = 3f;
 
     public Vector2 cellSize = new Vector2(10f, 10f);
@@ -46,6 +49,7 @@ public class RoomGrid : MonoBehaviour
 
     // Κλειδί = θέση (x = στήλη, y = γραμμή), τιμή = το γράμμα του χάρτη.
     Dictionary<Vector2Int, char> layout;
+ 
 
     // Κλειδί = θέση, τιμή = το αντικείμενο Room που υπάρχει εκεί.
     public Dictionary<Vector2Int, BaseRoom> Rooms { get; private set; }
@@ -139,6 +143,8 @@ public class RoomGrid : MonoBehaviour
 
         if (wallsPrefab != null)
             Instantiate(wallsPrefab, transform);
+        if (roomDoorsPrefab != null)
+            Instantiate(roomDoorsPrefab, transform);
 
         // Η Access Card μπαίνει σε τυχαίο δωμάτιο εφοδίων.
         if (supplies.Count > 0)

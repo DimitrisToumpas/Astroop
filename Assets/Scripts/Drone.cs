@@ -1,12 +1,12 @@
 // Η κατάσταση ενός drone (όπως το PlayerState για τον παίκτη).
 [System.Serializable]
-public class Drone
+public class Drone : Entity
 {
     public const int MaxHP = 6;
     public const int AttackPower = 2;
 
-    public int HP = MaxHP;
-    public bool IsAlive => HP > 0;
+    public Drone() : base(MaxHP, AttackPower) { }
 
-    public void TakeDamage(int amount) => HP = System.Math.Max(0, HP - amount);
+    public int HP => Health.HP;
+    public bool IsAlive => Health.IsAlive;
 }

@@ -1218,11 +1218,17 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player
   State:
-    GridPos: {x: 0, y: 0}
+    Health:
+      Max: 10
+      HP: 10
+    Combat:
+      AttackPower: 3
+    Movement:
+      GridPos: {x: 0, y: 0}
+    OxygenSupply:
+      Max: 18
+      Oxygen: 18
     AP: 2
-    HP: 10
-    Oxygen: 18
-    HasAccessCard: 0
     Won: 0
 --- !u!143 &747218190
 CharacterController:
@@ -1557,8 +1563,8 @@ Transform:
   m_GameObject: {fileID: 958884034}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 20, y: 4.99, z: -20.17}
-  m_LocalScale: {x: 51.417095, y: 1.8869748, z: 51.610977}
+  m_LocalPosition: {x: 20, y: 5.4, z: -20.17}
+  m_LocalScale: {x: 72.77576, y: 2.6708243, z: 73.05018}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -2126,6 +2132,7 @@ MonoBehaviour:
   roomModel: {fileID: 143108889931071793, guid: d58c16e8c67bae245bc5c510480fa254, type: 3}
   wallsPrefab: {fileID: 4602310061023480452, guid: baf81d4c00807594fb539774fe1a74d3, type: 3}
   dronePrefab: {fileID: 5834228856317869057, guid: ceab1d6b2b568ad4ab3411f387e8bbb8, type: 3}
+  roomDoorsPrefab: {fileID: 8951293347682258759, guid: 7020b801bf86ce1418bcec73ff704ff6, type: 3}
   droneHeight: 4
   cellSize: {x: 10, y: 10}
   randomLayout: 0

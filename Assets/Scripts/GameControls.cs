@@ -21,8 +21,8 @@ public class GameControls : MonoBehaviour
         var k = Keyboard.current;
         if (k == null) return;
 
-        //if (k.fKey.wasPressedThisFrame) game.Attack();
-        //if (k.rKey.wasPressedThisFrame) game.Retreat();
+        if (k.fKey.wasPressedThisFrame) game.Attack();
+        if (k.rKey.wasPressedThisFrame) game.Retreat();
         if (game.State != GameState.Exploring) return;   // καμία κίνηση σε μάχη ή τέλος
 
         // Περιστροφή με Q / E
