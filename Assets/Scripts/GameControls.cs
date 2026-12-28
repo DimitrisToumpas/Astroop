@@ -23,6 +23,9 @@ public class GameControls : MonoBehaviour
 
         if (k.fKey.wasPressedThisFrame) game.Attack();
         if (k.rKey.wasPressedThisFrame) game.Retreat();
+        if (k.tKey.wasPressedThisFrame) game.UseOxygenTank();
+        if (k.hKey.wasPressedThisFrame) game.CloseControlPanel();
+
         if (game.State != GameState.Exploring) return;   // καμία κίνηση σε μάχη ή τέλος
 
         // Περιστροφή με Q / E

@@ -1,13 +1,29 @@
+using System;
 using System.Drawing;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 // HUD πάνω στο κράνος: HP, O2, AP, κάρτα και μηνύματα.
 public class HelmetHUD : MonoBehaviour
 {
+
+    [SerializeField] Image hpFill, o2Fill , apFill;   
+
     [SerializeField] GameManager game;
     [SerializeField] Player player;
-    [SerializeField] TMP_Text statsText;
+    //[SerializeField] TMP_Text statsText;
+    [SerializeField] TMP_Text hpText;
+    [SerializeField] TMP_Text o2Text;
+    [SerializeField] TMP_Text apText;
+
+
+    [Header("Inventory")]
+    [SerializeField] GameObject tankIcon;
+    [SerializeField] TMP_Text tankCount; 
+    [SerializeField] GameObject cardIcon;
+    //[SerializeField] TMP_Text cardCount;
+
     [SerializeField] TMP_Text messageText;
     [SerializeField] int maxMessages = 3;
     private bool firstMessage;
@@ -43,9 +59,34 @@ public class HelmetHUD : MonoBehaviour
     {
         var s = player.State;
         // string card = s.HasAccessCard ? "ΝΑΙ" : "ΟΧΙ";
-        statsText.text =
-            $"HP {s.HP}/{Player.PlayerState.MaxHP}\n" +
-            $"O2 {s.Oxygen}/{Player.PlayerState.MaxOxygen}\n" +
-            $"AP {game.ActionPoints}";
+
+        hpFill.fillAmount = (float)s.HP / Player.PlayerState.MaxHP;
+        o2Fill.fillAmount = (float)s.Oxygen / Player.PlayerState.MaxOxygen;
+        o2Fill.color = s.Oxygen <= 5 ? new UnityEngine.Color(1f, 0.5f, 0f) : UnityEngine.Color.cyan;
+
+        //statsText.text =
+        //    $"HP {s.HP}/{Player.PlayerState.MaxHP}\n" +
+        //    $"O2 {s.Oxygen}/{Player.PlayerState.MaxOxygen}\n" +
+        //    $"AP {game.ActionPoints}";
+
+        hpText.text=$"{s.HP}/{Player.PlayerState.MaxHP}";
+        o2Text.text=$"{s.Oxygen}/{Player.PlayerState.MaxOxygen}";
+        apText.text=$"{game.ActionPoints}/{Player.PlayerState.MaxAP}";
+
+        UpdateInventory();
+    }
+
+    void UpdateInventory()
+    {
+        var inventory = player.State.Inventory;
+        ShowItem(tankIcon, tankCount, inventory.Count<OxygenTank>());
+        ShowItem(cardIcon, null , inventory.Count<AccessCard>());
+    }
+
+    // Το κυκλάκι είναι παιδί του εικονιδίου, οπότε κρύβεται μαζί του.
+    void ShowItem(GameObject icon, TMP_Text countText, int count)
+    {
+        icon.SetActive(count > 0);
+        if (countText != null) countText.text = count.ToString();
     }
 }

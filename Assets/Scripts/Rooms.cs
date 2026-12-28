@@ -63,19 +63,27 @@ public class RestRoom : BaseRoom
 public class SupplyRoom : BaseRoom
 {
     public bool HasAccessCard;   // ορίζεται από το RoomGrid
-
+    bool collected;
     public SupplyRoom(Vector2Int pos) : base("Supply", pos) { }
 
     public override string OnEnter(PlayerState p)
     {
-        p.Oxygen = Mathf.Min(PlayerState.MaxOxygen, p.Oxygen + 2);
+
+        if (collected) return "Τα εφόδια έχουν ήδη συλλεχθεί.";
+        collected = true;
+
+        new OxygenTank().Collect(p);
+        if (!HasAccessCard) return "Πήρες μια <color=green>φιάλη O2.</color>";
+
+        //p.Oxygen = Mathf.Min(PlayerState.MaxOxygen, p.Oxygen + 2);
         if (HasAccessCard)
         {
-            HasAccessCard = false;
             p.HasAccessCard = true;
-            return "<color=green>Εφόδια! +2 O2.</color> Βρήκες την <color=blue>Access Card!</color>";
+            HasAccessCard = false;
+            new AccessCard().Collect(p);
+            return "Πήρες μια <color=green>φιάλη O2.</color> και την <color=#61c7bb>Access Card</color>!";
         }
-        return "<color=green>Εφόδια! +2 O2</color>";
+        return "";
     }
 }
 

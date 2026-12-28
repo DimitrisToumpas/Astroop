@@ -11,6 +11,8 @@ public class GameManager : MonoBehaviour
     public const int PlayerAttackPower = 3;
     public const int RetreatHPPenalty = 2;
 
+    [SerializeField] GameObject ControlsPanel ;
+
     [SerializeField] RoomGrid grid;
     Vector2Int startRoomPos = new Vector2Int(0, 0);   // το P στο χάρτη, hardcoded για απλότητα
     [SerializeField] Player player;
@@ -178,10 +180,25 @@ public class GameManager : MonoBehaviour
 
     void Say(string msg) => MessageRaised?.Invoke(msg);
 
-   
+    public void UseOxygenTank()
+    {
+        if (State != GameState.Exploring) return;   // όχι σε μάχη ή μετά το τέλος
+
+        var tank = player.State.Inventory.First<OxygenTank>();
+        if (tank == null) Say("Δεν έχεις φιάλη O2.");
+        else if (tank.Use(player.State)) Say($"Χρησιμοποίησες φιάλη. +{OxygenTank.Amount} O2");
+        else Say("Το οξυγόνο είναι ήδη γεμάτο.");
+    }
+
+
     void MovePlayerTo(Vector2Int pos)
     {
         player.State.GridPos = pos;                  // λογική
         player.PlaceAt(grid.GridToWorld(pos));      // οπτικό
+    }
+
+    public void CloseControlPanel()
+    {
+        ControlsPanel.SetActive(!ControlsPanel.activeSelf);
     }
 }
