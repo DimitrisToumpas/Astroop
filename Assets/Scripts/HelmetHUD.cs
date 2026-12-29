@@ -62,16 +62,17 @@ public class HelmetHUD : MonoBehaviour
 
         hpFill.fillAmount = (float)s.HP / Player.PlayerState.MaxHP;
         o2Fill.fillAmount = (float)s.Oxygen / Player.PlayerState.MaxOxygen;
-        o2Fill.color = s.Oxygen <= 5 ? new UnityEngine.Color(1f, 0.5f, 0f) : UnityEngine.Color.cyan;
+        //o2Fill.color = s.Oxygen <= 5 ? new UnityEngine.Color(1f, 0.5f, 0f) : UnityEngine.Color.cyan;
 
         //statsText.text =
         //    $"HP {s.HP}/{Player.PlayerState.MaxHP}\n" +
         //    $"O2 {s.Oxygen}/{Player.PlayerState.MaxOxygen}\n" +
         //    $"AP {game.ActionPoints}";
 
-        hpText.text=$"{s.HP}/{Player.PlayerState.MaxHP}";
-        o2Text.text=$"{s.Oxygen}/{Player.PlayerState.MaxOxygen}";
-        apText.text=$"{game.ActionPoints}/{Player.PlayerState.MaxAP}";
+        hpText.text= s.HP >= 5 ? $"{s.HP}/{Player.PlayerState.MaxHP}" : $"<color=#B00000>{s.HP}/{Player.PlayerState.MaxHP}</color>";
+        o2Text.text= s.Oxygen >= 9 ? $"{s.Oxygen}/{Player.PlayerState.MaxOxygen}" : $"<color=#B00000>{s.Oxygen}/{Player.PlayerState.MaxOxygen}</color>";
+        apText.text= game.ActionPoints >= 2 ? $"{game.ActionPoints}/{Player.PlayerState.MaxAP}" : $"<color=#ba7702>{game.ActionPoints}/{Player.PlayerState.MaxAP}</color>";
+                                            
 
         UpdateInventory();
     }

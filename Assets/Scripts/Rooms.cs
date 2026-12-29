@@ -52,10 +52,14 @@ public class DroneRoom : BaseRoom
 
 public class RestRoom : BaseRoom
 {
+    bool hasRested;   // για να μην ξεπερνά το HP το μέγιστο
     public RestRoom(Vector2Int pos) : base("Rest", pos) { }
     public override string OnEnter(PlayerState p)
     {
+        if (hasRested && p.HP <= 3 ) return "<color=#FFEE6c>No Rest For The Wicked</color>";// edw easterEgg TODO:
+        else if(hasRested) return "Δεν μπορείς να ξεκουραστείς άλλο.";
         p.HP = Mathf.Min(PlayerState.MaxHP, p.HP + 3);
+        hasRested = true;
         return "<color=green>Ανάπαυση! +3 HP</color>";
     }
 }

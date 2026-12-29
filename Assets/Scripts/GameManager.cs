@@ -14,7 +14,7 @@ public class GameManager : MonoBehaviour
     [SerializeField] GameObject ControlsPanel ;
 
     [SerializeField] RoomGrid grid;
-    Vector2Int startRoomPos = new Vector2Int(0, 0);   // το P στο χάρτη, hardcoded για απλότητα
+    [SerializeField] Vector2Int startRoomPos = new Vector2Int(0, 0);   // το P στο χάρτη, hardcoded για απλότητα
     [SerializeField] Player player;
 
     public int ActionPoints => player.State.AP;
@@ -69,7 +69,9 @@ public class GameManager : MonoBehaviour
 
         if (room is DroneRoom droneRoom && droneRoom.Drone.IsAlive)
         {
+           
             // Όσο διαρκεί η μάχη, δεν ξεκινά νέα σειρά.
+            Say($"Attack or Rerteat?");
             currentDrone = droneRoom;
             State = GameState.InCombat;
             StatsChanged?.Invoke();
@@ -84,7 +86,7 @@ public class GameManager : MonoBehaviour
         return true;
     }
 
-    // ---------- Μάχη (κανόνας 4) ----------
+    // ---------- Μάχη----------
 
     public void Attack()
     {

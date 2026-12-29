@@ -4,9 +4,8 @@ using UnityEngine;
 public class RoomGrid : MonoBehaviour
 {
     [SerializeField]
-    private float playerY = 2.5f;   // για να φαίνεται σωστά ο παίκτης πάνω στο μοντέλο δωματίου 
+    private float playerY = 2.2f;   // για να φαίνεται σωστά ο παίκτης πάνω στο μοντέλο δωματίου 
     Vector3 playerOffset => new (-0.5f, playerY, 0.5f);
-
 
     [SerializeField]
     bool buildOnAwake = false;
