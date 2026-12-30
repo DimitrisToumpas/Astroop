@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using UnityEngine;
 
 public enum GameState { Exploring, Event, InCombat, Won, Lost }
@@ -12,6 +13,10 @@ public class GameManager : MonoBehaviour
     public const int RetreatHPPenalty = 2;
 
     [SerializeField] GameObject ControlsPanel ;
+    [SerializeField] GameObject mainMenu;
+    public TMP_Text titleText;   // το Text (TMP)
+    public TMP_Text resumeText;  // το Text (TMP)
+
 
     [SerializeField] RoomGrid grid;
     [SerializeField] Vector2Int startRoomPos = new Vector2Int(0, 0);   // το P στο χάρτη, hardcoded για απλότητα
@@ -20,7 +25,7 @@ public class GameManager : MonoBehaviour
     public int ActionPoints => player.State.AP;
     public int Turn { get; private set; } = 1;
     public GameState State { get; private set; } = GameState.Exploring;
-
+   
     // Για UI / σύστημα μάχης.
     public event Action<string> MessageRaised;
     public event Action StatsChanged;
@@ -33,6 +38,8 @@ public class GameManager : MonoBehaviour
 
     void Start()
     {
+        if (mainMenu != null && mainMenu.activeSelf) mainMenu.SetActive(false);
+
         MovePlayerTo(startRoomPos);
 
         StatsChanged?.Invoke();
@@ -71,7 +78,7 @@ public class GameManager : MonoBehaviour
         {
            
             // Όσο διαρκεί η μάχη, δεν ξεκινά νέα σειρά.
-            Say($"Attack or Rerteat?");
+            Say($"Attack or Retreat?");
             currentDrone = droneRoom;
             State = GameState.InCombat;
             StatsChanged?.Invoke();
@@ -143,7 +150,7 @@ public class GameManager : MonoBehaviour
         if (!player.State.HasAccessCard) return;
 
         player.State.Won = true;
-        Say("Έφτασες στο Escape Pod. Νίκη!");
+        Say("Έφτασες στο Escape Pod!");
         CheckGameOver();
     }
 
@@ -167,7 +174,7 @@ public class GameManager : MonoBehaviour
                
             else if (s.Oxygen <= 0)
             {
-                Say("<color=red>Tο οξυγόνο τελείωσε.</color>");
+                Say("<color=red>Tο οξυγόνο σου τελείωσε.</color>");
                 Say($"Game Over. Lasted {Turn} turns.");
             }
               
@@ -177,6 +184,12 @@ public class GameManager : MonoBehaviour
 
         StatsChanged?.Invoke();
         GameOver?.Invoke(State == GameState.Won);
+        if (player.State.Won)
+        {
+            mainMenu.SetActive(true);
+            titleText.text = "Game Over";
+            resumeText.text = $"You Escaped in {Turn} turns!";
+        }
         return true;
     }
 
@@ -202,5 +215,13 @@ public class GameManager : MonoBehaviour
     public void CloseControlPanel()
     {
         ControlsPanel.SetActive(!ControlsPanel.activeSelf);
+    }
+
+    public void ToggleMainMenu()
+    {
+        mainMenu.SetActive(!mainMenu.activeSelf);
+        if (mainMenu.activeSelf) ControlsPanel.SetActive(false);
+       
+        Time.timeScale = mainMenu.activeSelf ? 0f : 1f; // Παύση ή επαναφορά του παιχνιδιού
     }
 }

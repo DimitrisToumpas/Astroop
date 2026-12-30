@@ -1,3 +1,4 @@
+using Assets.Scripts;
 using UnityEngine;
 using static Player;
 
@@ -17,7 +18,7 @@ public abstract class BaseRoom
     public abstract string OnEnter(PlayerState player);
 }
 
-public class StartRoom : BaseRoom
+public class StartRoom : BaseRoom 
 {
     public StartRoom(Vector2Int pos) : base("Start", pos) { }
     public override string OnEnter(PlayerState p) => "Αρχική θέση.";
@@ -29,17 +30,17 @@ public class EmptyRoom : BaseRoom
     public override string OnEnter(PlayerState p) => "Άδειο δωμάτιο.";
 }
 
-public class LeakRoom : BaseRoom
+public class LeakRoom : BaseRoom, IInteractable
 {
     public LeakRoom(Vector2Int pos) : base("Leak", pos) { }
     public override string OnEnter(PlayerState p)
     {
         p.Oxygen -= 2;
-        return "<color=red>Διαρροή! -2 O2</color>";
+        return "Διαρροή!<color=red> -2 O2</color>";
     }
 }
 
-public class DroneRoom : BaseRoom
+public class DroneRoom : BaseRoom , IInteractable
 {
     public Drone Drone;   // ορίζεται από το RoomGrid
 
@@ -47,10 +48,10 @@ public class DroneRoom : BaseRoom
 
     // Η ζημιά γίνεται μόνο μέσα στη μάχη, όχι με την είσοδο.
     public override string OnEnter(PlayerState p) =>
-        Drone != null && Drone.IsAlive ? $"<color=red>Εχθρικό drone! ({Drone.HP} HP) </color>" : "Το drone είναι ήδη κατεστραμμένο.";
+        Drone != null && Drone.IsAlive ? $"Εχθρικό drone! <color=red>({Drone.HP} HP)</color>" : "Το drone είναι ήδη κατεστραμμένο.";
 }
 
-public class RestRoom : BaseRoom
+public class RestRoom : BaseRoom, IInteractable
 {
     bool hasRested;   // για να μην ξεπερνά το HP το μέγιστο
     public RestRoom(Vector2Int pos) : base("Rest", pos) { }
@@ -60,11 +61,11 @@ public class RestRoom : BaseRoom
         else if(hasRested) return "Δεν μπορείς να ξεκουραστείς άλλο.";
         p.HP = Mathf.Min(PlayerState.MaxHP, p.HP + 3);
         hasRested = true;
-        return "<color=green>Ανάπαυση! +3 HP</color>";
+        return "Ανάπαυση! <color=green>+3 HP</color>";
     }
 }
 
-public class SupplyRoom : BaseRoom
+public class SupplyRoom : BaseRoom, IInteractable
 {
     public bool HasAccessCard;   // ορίζεται από το RoomGrid
     bool collected;
@@ -77,7 +78,7 @@ public class SupplyRoom : BaseRoom
         collected = true;
 
         new OxygenTank().Collect(p);
-        if (!HasAccessCard) return "Πήρες μια <color=green>φιάλη O2.</color>";
+        if (!HasAccessCard) return "Πήρες μια <color=green>φιάλη O2</color>.";
 
         //p.Oxygen = Mathf.Min(PlayerState.MaxOxygen, p.Oxygen + 2);
         if (HasAccessCard)
@@ -91,7 +92,7 @@ public class SupplyRoom : BaseRoom
     }
 }
 
-public class ExitRoom : BaseRoom
+public class ExitRoom : BaseRoom , IInteractable
 {
     public ExitRoom(Vector2Int pos) : base("Exit", pos) { }
     public override string OnEnter(PlayerState p)
@@ -101,6 +102,6 @@ public class ExitRoom : BaseRoom
             //p.Won = true;
             return "<color=green>Η πόρτα άνοιξε</color>, πήγαινε στο Escape Pod!";
         }
-        return "<color=orange>Η έξοδος είναι κλειδωμένη.</color> Χρειάζεσαι την Access Card.";
+        return "<color=orange>Η έξοδος είναι κλειδωμένη.</color> Χρειάζεσαι την <color=#61c7bb>Access Card</color>.";
     }
 }

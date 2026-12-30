@@ -25,6 +25,7 @@ public class GameControls : MonoBehaviour
         if (k.rKey.wasPressedThisFrame) game.Retreat();
         if (k.tKey.wasPressedThisFrame) game.UseOxygenTank();
         if (k.hKey.wasPressedThisFrame) game.CloseControlPanel();
+        if (k.escapeKey.wasPressedThisFrame) game.ToggleMainMenu();
 
         if (game.State != GameState.Exploring) return;   // καμία κίνηση σε μάχη ή τέλος
 

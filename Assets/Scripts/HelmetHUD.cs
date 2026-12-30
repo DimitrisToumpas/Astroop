@@ -36,7 +36,7 @@ public class HelmetHUD : MonoBehaviour
     {
         AddMessage("<b><color=red>ΣΥΝΑΓΕΡΜΟΣ! Δεχόμαστε επίθεση!</color></b>\n" +
                    "Ο σταθμός έχει παραβιαστεί, υπάρχουν διαρροές οξυγόνου.\n" +
-                   "Βρες το<color=#00FFFF>Escape Pod</color> και εγκατάλειψε τον σταθμό!");
+                   "Βρες το <color=#00FFFF>Escape Pod</color> και εγκατάλειψε τον σταθμό!");
         firstMessage=true;
     }
 
@@ -47,12 +47,38 @@ public class HelmetHUD : MonoBehaviour
         if (firstMessage)
         {
             messages.Clear();
-            firstMessage=false;
+            firstMessage = false;
         }
-        messages.Insert(0, msg);                     
+
+        //messages.Insert(0, msg);  deprecated: το νεότερο πάνω, τα παλιά κάτω. τωρα βαζω τα μηνηματα turn απο κατω.
+        if (msg.StartsWith("Σειρά") && messages.Count > 0)
+            messages.Insert(1, msg);   // δεύτερο, κάτω από το νεότερο
+        else
+            messages.Insert(0, msg);
+                   
         if (messages.Count > maxMessages)
-            messages.RemoveAt(messages.Count - 1); 
-        messageText.text = string.Join("\n", messages);
+            messages.RemoveAt(messages.Count - 1);
+
+        //κωδικας για να εμφανίζονται τα παλια μηνύματα με διαφορετικά χρώματα
+        var lines = new System.Collections.Generic.List<string>();
+
+        for (int i = 0; i < messages.Count; i++)
+        {
+            if (i == 0)
+            {
+                lines.Add(messages[i]); // νεότερο: κανονικά χρώματα
+            }
+            else
+            {
+                // βγάζουμε τα δικά του χρώματα, αλλιώς υπερισχύουν του γκρι
+                string plain = System.Text.RegularExpressions.Regex.Replace(messages[i], "</?color[^>]*>", "");
+                lines.Add($"<color=#808080>{plain}</color>");
+            }
+        }
+
+
+        //messageText.text = string.Join("\n", messages); // με messages, τα παλιά μηνύματα έχουν τα χρώματα τους
+        messageText.text = string.Join("\n", lines);
     }
 
     void Update()
