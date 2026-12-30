@@ -8,6 +8,19 @@ public enum CombatOutcome { Victory, Retreat }
 // Κανόνες 3.1: AP, κινήσεις, σειρές, μάχη.
 public class GameManager : MonoBehaviour
 {
+
+    [SerializeField] AudioSource sfx;
+
+    [Header("Sounds")]
+    [SerializeField] AudioClip AddSupplySound;
+    [SerializeField] AudioClip useItemSound;
+    [SerializeField] AudioClip combactSound;
+    [SerializeField] AudioClip attackSound;
+    [SerializeField] AudioClip droneAttack;
+    [SerializeField] AudioClip retreatSound;
+    [SerializeField] AudioClip winSound;
+    [SerializeField] AudioClip loseSound;
+
     public const int OxygenLossPerTurn = 1;
     public const int PlayerAttackPower = 3;
     public const int RetreatHPPenalty = 2;
@@ -67,16 +80,23 @@ public class GameManager : MonoBehaviour
         BaseRoom room = grid.GetRoom(target);
         //Debug.Log($"Entered room {room.Id} at {target}. Room type: {room.GetType().Name}");
         //Debug.Log($"se state game: {State}");
+
+        int tanksBefore = player.State.Inventory.Count<OxygenTank>();
+
         Say(room.OnEnter(player.State));
+
+        if (player.State.Inventory.Count<OxygenTank>() > tanksBefore)   
+        sfx.PlayOneShot(AddSupplySound);
 
         if (room is ExitRoom && player.State.HasAccessCard)
             ExitUnlocked?.Invoke();
+
 
         if (CheckGameOver()) return true;
 
         if (room is DroneRoom droneRoom && droneRoom.Drone.IsAlive)
         {
-           
+           sfx.PlayOneShot(combactSound);
             // Όσο διαρκεί η μάχη, δεν ξεκινά νέα σειρά.
             Say($"Attack or Retreat?");
             currentDrone = droneRoom;
@@ -99,6 +119,8 @@ public class GameManager : MonoBehaviour
     {
         if (State != GameState.InCombat) return;
 
+        sfx.PlayOneShot(attackSound);
+
         currentDrone.Drone.TakeDamage(PlayerAttackPower);
         if (!currentDrone.Drone.IsAlive)
         {
@@ -107,6 +129,7 @@ public class GameManager : MonoBehaviour
             return;
         }
 
+        sfx.PlayOneShot(droneAttack);
         player.State.HP -= Drone.AttackPower;
         Say($"Drone: {currentDrone.Drone.HP} HP. Δέχτηκες -{Drone.AttackPower} HP.");
         if (CheckGameOver()) return;
@@ -117,7 +140,9 @@ public class GameManager : MonoBehaviour
     {
         if (State != GameState.InCombat) return;
 
+        sfx.PlayOneShot(retreatSound);
         MovePlayerTo(previousPos);
+        sfx.PlayOneShot(droneAttack);
         player.State.HP -= RetreatHPPenalty;
         Say($"Υποχώρησες. -{RetreatHPPenalty} HP");
         EndCombat(CombatOutcome.Retreat);
@@ -150,6 +175,7 @@ public class GameManager : MonoBehaviour
         if (!player.State.HasAccessCard) return;
 
         player.State.Won = true;
+        sfx.PlayOneShot(winSound);
         Say("Έφτασες στο Escape Pod!");
         CheckGameOver();
     }
@@ -165,7 +191,15 @@ public class GameManager : MonoBehaviour
         else if (s.Lost)
         {
             State = GameState.Lost;
-            
+
+            sfx.PlayOneShot(loseSound);
+            if (player.State.Lost)
+            {
+                mainMenu.SetActive(true);
+                titleText.text = "Game Over";
+                resumeText.text = "<color=#8B0000><size=150%><cspace=0.05em>YOU DIED</cspace></size></color>";
+            }
+
             if (s.HP <= 0)
             {
                 Say("<color=red>Η ζωή σου έφτασε στο 0.</color>");
@@ -178,7 +212,7 @@ public class GameManager : MonoBehaviour
                 Say($"Game Over. Lasted {Turn} turns.");
             }
               
-            Debug.Log($"Game Over. State: {State}. HP: {s.HP}, O2: {s.Oxygen}");
+            //Debug.Log($"Game Over. State: {State}. HP: {s.HP}, O2: {s.Oxygen}");
         }
         else return false;
 
@@ -201,7 +235,11 @@ public class GameManager : MonoBehaviour
 
         var tank = player.State.Inventory.First<OxygenTank>();
         if (tank == null) Say("Δεν έχεις φιάλη O2.");
-        else if (tank.Use(player.State)) Say($"Χρησιμοποίησες φιάλη. +{OxygenTank.Amount} O2");
+        else if (tank.Use(player.State))
+        {
+            sfx.PlayOneShot(useItemSound);
+            Say($"Χρησιμοποίησες φιάλη. +{OxygenTank.Amount} O2");
+        }
         else Say("Το οξυγόνο είναι ήδη γεμάτο.");
     }
 
@@ -224,4 +262,5 @@ public class GameManager : MonoBehaviour
        
         Time.timeScale = mainMenu.activeSelf ? 0f : 1f; // Παύση ή επαναφορά του παιχνιδιού
     }
+   
 }

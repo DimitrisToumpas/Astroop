@@ -2,6 +2,8 @@ using Assets.Scripts;
 using UnityEngine;
 using static Player;
 
+
+
 // Βασική κλάση: κάθε δωμάτιο έχει ID, θέση στο πλέγμα και συμπεριφορά.
 public abstract class BaseRoom
 {
@@ -76,7 +78,6 @@ public class SupplyRoom : BaseRoom, IInteractable
 
         if (collected) return "Τα εφόδια έχουν ήδη συλλεχθεί.";
         collected = true;
-
         new OxygenTank().Collect(p);
         if (!HasAccessCard) return "Πήρες μια <color=green>φιάλη O2</color>.";
 

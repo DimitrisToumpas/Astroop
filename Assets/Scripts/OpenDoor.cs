@@ -4,6 +4,8 @@ using UnityEngine;
 
 public class OpenDoor : MonoBehaviour
 {
+    [SerializeField] AudioSource audioSource;
+
     private Transform doorLeft;
     private Transform doorRight;
 
@@ -61,6 +63,9 @@ public class OpenDoor : MonoBehaviour
     {
         Vector3 leftTarget = leftClosedPosition + Vector3.right * openDistance;
         Vector3 rightTarget = rightClosedPosition + Vector3.left * openDistance;
+
+        //Debug.Log($"Door sound: {audioSource}, clip: {audioSource.clip}, enabled: {audioSource.enabled}");
+        audioSource.Play();
 
         float t = 0f;
 
